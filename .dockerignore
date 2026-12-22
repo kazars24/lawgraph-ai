@@ -1,0 +1,8 @@
+*
+!backend/
+!backend/lawgraph/
+!backend/lawgraph/**
+!backend/requirements.txt
+!data/
+!data/**
+**/__pycache__/

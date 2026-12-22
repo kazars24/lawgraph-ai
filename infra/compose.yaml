@@ -1,0 +1,51 @@
+name: lawgraph
+x-keys: &keys
+  USER_A_KEY: ${USER_A_KEY:?Run python3 scripts/keys.py}
+  USER_B_KEY: ${USER_B_KEY:?Run python3 scripts/keys.py}
+  INGEST_KEY: ${INGEST_KEY:?Run python3 scripts/keys.py}
+x-service: &service
+  image: lawgraph:text
+  networks: [private]
+  read_only: true
+  tmpfs: ["/tmp:size=64m"]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  mem_limit: 1500m
+services:
+  data:
+    <<: *service
+    build:
+      context: ..
+      dockerfile: infra/Dockerfile
+    environment: *keys
+    command: [uvicorn, lawgraph.data:app, --host, 0.0.0.0, --port, "8081", --no-access-log]
+    volumes:
+      - store:/store
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health')"]
+      interval: 4s
+      timeout: 3s
+      retries: 45
+  api:
+    <<: *service
+    networks: [private, ingress]
+    depends_on:
+      data:
+        condition: service_healthy
+    environment: *keys
+    command: [uvicorn, lawgraph.api:app, --host, 0.0.0.0, --port, "8080", --no-access-log]
+    ports: ["127.0.0.1:8017:8080"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health')"]
+      interval: 4s
+      timeout: 4s
+      retries: 15
+networks:
+  ingress:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+  private:
+    internal: true
+volumes:
+  store:
