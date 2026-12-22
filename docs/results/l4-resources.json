@@ -1,0 +1,16 @@
+{
+  "source": "Summary of a separate live run, not raw samples",
+  "utc": "2026-12-22T11:01:25.646886+00:00",
+  "workers": 4, "count": 120, "mode": "llm-select", "errors": 0,
+  "seconds": 16.799, "rps": 7.14,
+  "ms": {"p50": 557.08, "p95": 561.21, "p99": 569.44},
+  "samples": 23,
+  "cpu_host_pct": {"mean": 23.19, "max": 31.3},
+  "gpu_busy_pct": {"mean": 95.04, "max": 100},
+  "ram_used_gib": {"mean": 6.22, "max": 6.24},
+  "vram_used_mib": {"mean": 19129, "max": 19129},
+  "before_run": {
+    "vram_mib": {"total": 23034, "free": 3362, "qwen_process": 18600, "e5_process": 516},
+    "root_fs_mib": {"total": 78728, "used": 59586, "available": 19127}
+  }
+}

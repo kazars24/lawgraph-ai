@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LawGraph · Поиск по документам</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#182f3a;background:#f4f6f6;font:16px/1.5 system-ui,sans-serif}
+header{background:#102e3a;color:white}
+nav,main{max-width:1120px;padding:0 32px;margin:auto}
+nav,.row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav{min-height:74px;padding-block:16px}
+strong{font-size:21px;letter-spacing:-.7px}
+small,.meta{font-size:13px;color:#526874}
+nav small{color:#b4d7d4;margin-right:auto}
+input,textarea,button{font:inherit;border:1px solid #c7d4d7;border-radius:8px;padding:11px 15px}
+input{background:#234651;color:white;border:1px solid #52717a;width:225px;font-size:14px}
+input::placeholder{color:#c3d6db}
+main{padding-block:52px}
+h1{font:normal clamp(32px,4vw,48px)/1.1 Georgia,serif;letter-spacing:-1px;margin:12px 0 30px}
+label,.tag{font-size:12px;text-transform:uppercase;letter-spacing:1.6px;font-weight:650;color:#137066}
+form,article{background:white;border:1px solid #d5dfdf;border-radius:14px;padding:24px}
+textarea{width:100%;resize:vertical;min-height:90px;font-size:19px;border:0;padding:0;display:block;margin-bottom:12px}
+button{color:#fff;background:#12675e;cursor:pointer;border:none;font-weight:600}
+button:hover{filter:brightness(.91)}
+button:disabled{opacity:.55}
+.row button:first-of-type{margin-left:auto}
+.examples{margin:16px 0 34px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.examples button{color:#22525a;font-size:14px;font-weight:500;background:#e3ecec;padding:7px 12px}
+#results{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+#results[hidden]{display:none}
+#answer{font:23px/1.5 Georgia,serif}
+#path{color:#10665e;font-weight:600}
+details{border-top:1px solid #e3e9e9;padding:14px 0;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:550}
+details p{font-size:15px}
+mark{background:#fff0bf}
+footer{margin-top:42px;border-top:1px solid #d5dfdf;padding-top:16px}
+@media(max-width:740px){nav,main{padding-inline:16px}main{padding-top:24px}#results{grid-template-columns:1fr}input{width:100%}article,form{padding:18px}}
+</style>
+<header><nav>
+<svg width="32" height="32" viewBox="0 0 32 32" fill="#6de1c7" aria-hidden="true"><path stroke="#6de1c7" stroke-width="2" fill="none" d="M6 8L24 5 12 26 6 8 26 20"/><circle cx="6" cy="8" r="4"/><circle cx="24" cy="5" r="4"/><circle cx="12" cy="26" r="4"/><circle cx="26" cy="20" r="3"/></svg>
+<strong>LawGraph</strong><small id="provider">Проверка режима поиска…</small>
+<input id="key" form="query" type="password" placeholder="Ключ читателя A или B" aria-label="Ключ доступа" autocomplete="off" required>
+</nav></header>
+<main>
+<label for="question">Поиск по документам</label>
+<h1>Корпоративная база знаний</h1>
+<form id="query">
+<textarea id="question" maxlength="400" minlength="3" required placeholder="Введите вопрос или идентификатор НД">Когда вступает в силу постановление со ссылкой на НД-102166684?</textarea>
+<div class="row"><span class="meta" role="status" id="status">Ответ с цитатой и источниками</span><button id="submit">Найти ответ &nbsp; →</button></div>
+</form>
+<div class="examples"><small>Примеры</small><button>Вступление в силу</button><button>Компенсация вкладов</button></div>
+<section id="results" hidden>
+<article><div class="tag">Цитата</div><p id="answer"></p><small id="mode"></small></article>
+<article><div class="tag">Источники и связи</div><p id="path"></p><div id="sources"></div></article>
+</section>
+<footer><small>Источники · RusLawOD. Акты приведены в исторических редакциях. Проверяйте текст по первоисточнику.</small></footer>
+</main>
+<script src="/app.js"></script>
+</html>

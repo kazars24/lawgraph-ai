@@ -1,0 +1,71 @@
+# Server overlay. Two private vLLM processes share the same dedicated GPU.
+x-inference: &inference
+  image: vllm/vllm-openai:v0.19.1@sha256:2622f38a0aa646c15ccc27bd5033911a58fd94ac69fd8f86aba0692d77cfe5b9
+  networks: [private]
+  shm_size: 2gb
+  security_opt: [no-new-privileges:true]
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            device_ids: ["${GPU_ID:-0}"]
+            capabilities: [gpu]
+  environment:
+    HF_HUB_OFFLINE: "1"
+    TRANSFORMERS_OFFLINE: "1"
+    HF_HUB_DISABLE_TELEMETRY: "1"
+    VLLM_NO_USAGE_STATS: "1"
+    DO_NOT_TRACK: "1"
+    TOKENIZERS_PARALLELISM: "false"
+  healthcheck:
+    test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=4)"]
+    interval: 8s
+    timeout: 6s
+    retries: 45
+services:
+  embed:
+    <<: *inference
+    volumes:
+      - ../models/e5-small:/model:ro
+    command:
+      - /model
+      - --served-model-name=multilingual-e5-small
+      - --runner=pooling
+      - --dtype=bfloat16
+      - --gpu-memory-utilization=${EMBED_GPU_FRACTION:-0.11}
+      - --max-model-len=512
+      - --max-num-seqs=8
+      - --max-num-batched-tokens=2048
+      - --enforce-eager
+      - --disable-uvicorn-access-log
+  llm:
+    <<: *inference
+    depends_on:
+      embed:
+        condition: service_healthy
+    volumes:
+      - ../models/qwen3-8b:/model:ro
+    command:
+      - /model
+      - --served-model-name=qwen3-8b
+      - --dtype=bfloat16
+      - --gpu-memory-utilization=${LLM_GPU_FRACTION:-0.83}
+      - --max-model-len=4096
+      - --max-num-seqs=2
+      - --max-num-batched-tokens=4096
+      - --enforce-eager
+      - --disable-uvicorn-access-log
+      - --no-enable-prefix-caching
+  data:
+    environment:
+      INFERENCE: vllm
+    depends_on:
+      embed:
+        condition: service_healthy
+  api:
+    environment:
+      INFERENCE: vllm
+    depends_on:
+      llm:
+        condition: service_healthy
